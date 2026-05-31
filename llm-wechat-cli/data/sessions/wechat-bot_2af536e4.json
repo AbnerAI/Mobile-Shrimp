@@ -1,0 +1,79 @@
+{
+  "sessions": {
+    "s1": {
+      "id": "s1",
+      "name": "default",
+      "agent_type": "codex",
+      "history": [
+        {
+          "role": "user",
+          "content": "你好",
+          "timestamp": "2026-06-01T00:32:43.30531+08:00"
+        },
+        {
+          "role": "assistant",
+          "content": "你好。需要我帮你看这个项目、改代码，还是处理飞书/Lark 相关操作？",
+          "timestamp": "2026-06-01T00:32:49.207018+08:00"
+        },
+        {
+          "role": "user",
+          "content": "你是谁呀",
+          "timestamp": "2026-06-01T00:32:58.409182+08:00"
+        },
+        {
+          "role": "assistant",
+          "content": "我是 Codex，一个在你本地工作区里的代码协作助手。可以帮你读项目、改代码、跑命令、排查问题，也能处理你这里配置好的飞书/Lark 相关自动化。",
+          "timestamp": "2026-06-01T00:33:02.210536+08:00"
+        },
+        {
+          "role": "user",
+          "content": "厉害了",
+          "timestamp": "2026-06-01T00:33:14.555292+08:00"
+        },
+        {
+          "role": "assistant",
+          "content": "还行，关键是能把事情落到代码和命令上。你想先让我帮你看哪个问题？",
+          "timestamp": "2026-06-01T00:33:19.129366+08:00"
+        },
+        {
+          "role": "user",
+          "content": "给我一个最新的脑科学论文",
+          "timestamp": "2026-06-01T00:33:39.027339+08:00"
+        },
+        {
+          "role": "assistant",
+          "content": "给你一篇很新的脑科学论文：\n\n**Neuroproteasomes regulate endogenous tau paired helical filament formation in an APOE genotype- and age-dependent manner**  \n期刊：**Nature Neuroscience**  \n发表日期：**2026 年 5 月 29 日**  \nDOI：**10.1038/s41593-026-02297-x** ([nature.com](https://www.nature.com/articles/s41593-026-02297-x))\n\n这篇研究关注阿尔茨海默病相关的 **tau 蛋白聚集**。核心发现是：神经元特异性的膜蛋白酶体，也就是 **neuroproteasome**，可能是维持 tau 蛋白稳态的关键；当其功能受损时，可诱发类似阿尔茨海默病脑内的 tau paired helical filaments。研究还把这一机制和 **APOE 基因型**、年龄相关风险联系起来，尤其指出 ApoE4 神经元更容易在轻度 neuroproteasome 扰动后出现 tau 聚集。([nature.com](https://www.nature.com/articles/s41593-026-02297-x))\n\n我选它的原因：它是 **Nature Neuroscience** 近期研究论文列表里 2026 年 5 月 29 日发布的一篇 Article，主题也比较典型地属于脑科学/神经退行性疾病方向。([nature.com](https://www.nature.com/neuro/research-articles))",
+          "timestamp": "2026-06-01T00:34:13.708894+08:00"
+        },
+        {
+          "role": "user",
+          "content": "晚安",
+          "timestamp": "2026-06-01T00:35:57.533343+08:00"
+        },
+        {
+          "role": "assistant",
+          "content": "晚安。休息好。",
+          "timestamp": "2026-06-01T00:36:01.438053+08:00"
+        }
+      ],
+      "created_at": "2026-06-01T00:09:57.987505+08:00",
+      "updated_at": "2026-06-01T00:33:19.659096+08:00"
+    }
+  },
+  "active_session": {
+    "weixin:dm:o9cq8012DxQQLHoqejqq5TwpAk7M@im.wechat": "s1"
+  },
+  "user_sessions": {
+    "weixin:dm:o9cq8012DxQQLHoqejqq5TwpAk7M@im.wechat": [
+      "s1"
+    ]
+  },
+  "counter": 1,
+  "user_meta": {
+    "weixin:dm:o9cq8012DxQQLHoqejqq5TwpAk7M@im.wechat": {
+      "user_name": "o9cq8012DxQQLHoqejqq5TwpAk7M@im.…"
+    }
+  },
+  "past_id_tracking": true,
+  "version": 1
+}

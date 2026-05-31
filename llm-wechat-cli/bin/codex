@@ -1,0 +1,289 @@
+#!/usr/bin/env node
+
+const { spawn } = require("child_process");
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+
+const projectDir = path.resolve(__dirname, "..");
+const storeDir = path.join(projectDir, "data", "deepseek-shim");
+const storePath = path.join(storeDir, "sessions.json");
+
+function emit(event) {
+  process.stdout.write(`${JSON.stringify(event)}\n`);
+}
+
+function readStore() {
+  try {
+    return JSON.parse(fs.readFileSync(storePath, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function writeStore(store) {
+  fs.mkdirSync(storeDir, { recursive: true });
+  const tmpPath = `${storePath}.tmp`;
+  fs.writeFileSync(tmpPath, `${JSON.stringify(store, null, 2)}\n`);
+  fs.renameSync(tmpPath, storePath);
+}
+
+function readPromptFromStdin() {
+  try {
+    return fs.readFileSync(0, "utf8");
+  } catch {
+    return "";
+  }
+}
+
+function looksLikeSessionId(value, store) {
+  if (!value) {
+    return false;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(store, value)) {
+    return true;
+  }
+
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+function parseExecArgs(args) {
+  const valueFlags = new Set([
+    "-c",
+    "--config",
+    "-C",
+    "--cd",
+    "-s",
+    "--sandbox",
+    "-m",
+    "--model",
+    "-p",
+    "--profile",
+    "-i",
+    "--image",
+    "--add-dir",
+    "-o",
+    "--output-last-message",
+    "--output-schema",
+    "--color",
+    "--enable",
+    "--disable",
+  ]);
+
+  let resume = false;
+  let last = false;
+  let outputFile = "";
+  let model = "";
+  const positionals = [];
+
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+
+    if (arg === "--") {
+      positionals.push(...args.slice(i + 1));
+      break;
+    }
+
+    if (arg === "resume" && !resume && positionals.length === 0) {
+      resume = true;
+      continue;
+    }
+
+    if (arg === "--last") {
+      last = true;
+      continue;
+    }
+
+    if (arg === "-o" || arg === "--output-last-message") {
+      outputFile = args[i + 1] || "";
+      i += 1;
+      continue;
+    }
+
+    if (arg.startsWith("--output-last-message=")) {
+      outputFile = arg.slice("--output-last-message=".length);
+      continue;
+    }
+
+    if (arg === "-m" || arg === "--model") {
+      model = args[i + 1] || "";
+      i += 1;
+      continue;
+    }
+
+    if (arg.startsWith("--model=")) {
+      model = arg.slice("--model=".length);
+      continue;
+    }
+
+    if (valueFlags.has(arg)) {
+      i += 1;
+      continue;
+    }
+
+    if (arg.startsWith("-")) {
+      continue;
+    }
+
+    positionals.push(arg);
+  }
+
+  let resumeId = "";
+  const store = readStore();
+  if (resume && !last && positionals.length > 0 && looksLikeSessionId(positionals[0], store)) {
+    resumeId = positionals.shift();
+  }
+
+  let prompt = positionals.join(" ");
+  if (!prompt || prompt === "-") {
+    prompt = readPromptFromStdin();
+  }
+
+  return { resume, resumeId, prompt, outputFile, model };
+}
+
+function runDeepSeek({ resume, resumeId, prompt, outputFile, model }) {
+  const store = readStore();
+  const threadId = resume && resumeId ? resumeId : crypto.randomUUID();
+  const deepseekSessionId = resumeId && store[resumeId] ? store[resumeId] : "";
+  const itemId = `msg_${crypto.randomUUID()}`;
+  const deepseekArgs = [];
+
+  if (process.env.DEEPSEEK_API_KEY) {
+    deepseekArgs.push("--api-key", process.env.DEEPSEEK_API_KEY);
+  }
+
+  if (process.env.DEEPSEEK_BASE_URL) {
+    deepseekArgs.push("--base-url", process.env.DEEPSEEK_BASE_URL);
+  }
+
+  deepseekArgs.push("--model", model || process.env.DEEPSEEK_MODEL || "deepseek-v4-pro");
+  deepseekArgs.push("exec", "--auto", "--output-format", "stream-json");
+
+  if (resume && deepseekSessionId) {
+    deepseekArgs.push("--session-id", deepseekSessionId);
+  }
+
+  deepseekArgs.push(prompt);
+
+  emit({ type: "thread.started", thread_id: threadId });
+  emit({ type: "turn.started" });
+  emit({
+    type: "item.started",
+    item: { id: itemId, type: "message", role: "assistant" },
+  });
+
+  const child = spawn("deepseek", deepseekArgs, {
+    cwd: projectDir,
+    env: process.env,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+
+  let buffer = "";
+  let output = "";
+  let stderr = "";
+  let capturedSessionId = "";
+  let usage = {};
+  let deepseekError = "";
+
+  child.stdout.on("data", (chunk) => {
+    buffer += chunk.toString("utf8");
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() || "";
+
+    for (const line of lines) {
+      if (!line.trim()) {
+        continue;
+      }
+
+      let event;
+      try {
+        event = JSON.parse(line);
+      } catch {
+        stderr += `${line}\n`;
+        continue;
+      }
+
+      if (event.type === "content" && typeof event.content === "string") {
+        output += event.content;
+      } else if (event.type === "error") {
+        deepseekError = event.error || event.message || "DeepSeek returned an error";
+      } else if (event.type === "metadata" && event.meta) {
+        capturedSessionId = event.meta.session_id || capturedSessionId;
+        usage = event.meta;
+        if (event.meta.status && event.meta.status !== "completed") {
+          deepseekError = deepseekError || `DeepSeek status: ${event.meta.status}`;
+        }
+      }
+    }
+  });
+
+  child.stderr.on("data", (chunk) => {
+    stderr += chunk.toString("utf8");
+  });
+
+  child.on("error", (err) => {
+    const message = `deepseek 启动失败：${err.message}`;
+    emit({ type: "error", message });
+    emit({ type: "turn.failed", error: { message } });
+    process.exit(1);
+  });
+
+  child.on("close", (code) => {
+    if (code === 0 && !deepseekError) {
+      if (capturedSessionId) {
+        store[threadId] = capturedSessionId;
+        writeStore(store);
+      }
+
+      if (outputFile) {
+        fs.writeFileSync(outputFile, output);
+      }
+
+      emit({
+        type: "item.completed",
+        item: {
+          id: itemId,
+          type: "message",
+          role: "assistant",
+          content: [{ type: "output_text", text: output }],
+        },
+      });
+
+      const inputTokens = usage.input_tokens || 0;
+      const outputTokens = usage.output_tokens || 0;
+      emit({
+        type: "turn.completed",
+        usage: {
+          input_tokens: inputTokens,
+          cached_input_tokens: 0,
+          output_tokens: outputTokens,
+          reasoning_output_tokens: 0,
+          total_tokens: inputTokens + outputTokens,
+        },
+      });
+      process.exit(0);
+    }
+
+    const message = deepseekError || stderr.trim() || `deepseek exited with code ${code}`;
+    emit({ type: "error", message });
+    emit({ type: "turn.failed", error: { message } });
+    process.exit(code || 1);
+  });
+}
+
+const argv = process.argv.slice(2);
+
+if (argv.includes("--version") || argv.includes("-V")) {
+  console.log("codex-deepseek-shim 0.1.0");
+  process.exit(0);
+}
+
+if (argv[0] !== "exec") {
+  console.error("codex-deepseek-shim only supports `codex exec`.");
+  process.exit(2);
+}
+
+const parsed = parseExecArgs(argv.slice(1));
+runDeepSeek(parsed);

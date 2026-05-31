@@ -1,0 +1,26 @@
+data_dir = "<PROJECT_DIR>/llm-wechat-cli/data"
+
+language = "zh"
+
+[log]
+level = "info"
+
+[[projects]]
+name = "wechat-bot"
+
+[projects.agent]
+type = "codex"
+
+[projects.agent.options]
+work_dir = "<PROJECT_DIR>/llm-wechat-cli"
+mode = "auto"
+backend = "exec"
+
+[[projects.platforms]]
+type = "weixin"
+
+[projects.platforms.options]
+token = "<WEIXIN_BOT_TOKEN>"
+allow_from = "*"
+base_url = "https://ilinkai.weixin.qq.com"
+account_id = "<WEIXIN_ACCOUNT_ID>"

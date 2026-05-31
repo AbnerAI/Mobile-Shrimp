@@ -1,0 +1,6 @@
+personality = "pragmatic"
+[projects."/Users/cuixiangxiang/Desktop/v3-wechat-lark-cli 2"]
+trust_level = "trusted"
+
+[projects."/Users/cuixiangxiang/Desktop/llm-wechat-cli"]
+trust_level = "trusted"

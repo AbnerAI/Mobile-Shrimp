@@ -1,0 +1,60 @@
+{
+  "sessions": {
+    "s1": {
+      "id": "s1",
+      "name": "default",
+      "agent_session_id": "02132326-878c-490d-8872-4faed77f1a54",
+      "agent_type": "codex",
+      "history": [
+        {
+          "role": "user",
+          "content": "你是",
+          "timestamp": "2026-06-01T02:32:15.723687+08:00"
+        },
+        {
+          "role": "assistant",
+          "content": "DeepSeek TUI v0.8.39。",
+          "timestamp": "2026-06-01T02:32:24.506401+08:00"
+        },
+        {
+          "role": "user",
+          "content": "你是",
+          "timestamp": "2026-06-01T02:32:39.841577+08:00"
+        },
+        {
+          "role": "assistant",
+          "content": "我是 Codex，一个能帮你读代码、改代码、跑命令、排查问题的编程助手。当前工作目录是：\n\n`/Users/cuixiangxiang/Desktop/llm-wechat-cli`",
+          "timestamp": "2026-06-01T02:32:44.438386+08:00"
+        },
+        {
+          "role": "user",
+          "content": "你是谁",
+          "timestamp": "2026-06-01T02:32:56.046817+08:00"
+        },
+        {
+          "role": "assistant",
+          "content": "我是 **DeepSeek TUI**，运行在你的终端里的 AI 编程助手。当前版本是 `0.8.39`。",
+          "timestamp": "2026-06-01T02:33:03.129644+08:00"
+        }
+      ],
+      "created_at": "2026-06-01T02:32:15.699046+08:00",
+      "updated_at": "2026-06-01T02:32:15.699046+08:00"
+    }
+  },
+  "active_session": {
+    "weixin:dm:o9cq8012DxQQLHoqejqq5TwpAk7M@im.wechat": "s1"
+  },
+  "user_sessions": {
+    "weixin:dm:o9cq8012DxQQLHoqejqq5TwpAk7M@im.wechat": [
+      "s1"
+    ]
+  },
+  "counter": 1,
+  "user_meta": {
+    "weixin:dm:o9cq8012DxQQLHoqejqq5TwpAk7M@im.wechat": {
+      "user_name": "o9cq8012DxQQLHoqejqq5TwpAk7M@im.…"
+    }
+  },
+  "past_id_tracking": true,
+  "version": 1
+}

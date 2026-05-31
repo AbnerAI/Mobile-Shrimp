@@ -1,4 +1,6 @@
-# Mobile Shrimp
+# Mobile Shrimp: WeChat/Feishu Control PC using LLM
+
+![mobine-shrimp](./mobine-shrimp.png)
 
 Mobile Shrimp contains two local messaging-bot adapters that bridge mobile chat messages to local AI coding agents.
 

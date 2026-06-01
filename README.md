@@ -54,6 +54,13 @@ DeepSeek mode is also supported by both subprojects. See the subproject README f
 - [WeChat Codex/DeepSeek Bot](llm-wechat-cli/README.md)
 - [Feishu CLI Bot Listener](lark-cli/README.md)
 
+## Upstream Links
+
+- [Lark/Feishu CLI](https://github.com/larksuite/cli)
+- [OpenAI Codex CLI](https://github.com/openai/codex)
+- [cc-connect](https://github.com/chenhg5/cc-connect)
+- [DeepSeek TUI](https://github.com/Hmbown/DeepSeek-TUI)
+
 ## Runtime Data
 
 Both subprojects write local state during operation. Treat these paths as machine-local runtime data:

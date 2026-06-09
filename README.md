@@ -1,8 +1,7 @@
 # Mobile Shrimp: WeChat/Feishu Control PC using LLM
-## Through the ![kimi-webbridge](https://www.kimi.com/features/webbridge) control your computer browser with your phone.
-
-![mobine-shrimp](./mobine-shrimp.png)
-
+### Through the kimi-webbridge control your computer browser with your phone.
+- [Kimi-Webbridge](https://www.kimi.com/features/webbridge)
+  
 Mobile Shrimp contains two local messaging-bot adapters that bridge mobile chat messages to local AI coding agents.
 
 ## Projects
